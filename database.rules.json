@@ -3,6 +3,16 @@
   ".read": false,
   ".write": false,
   "pypx": {
+   "codes": {
+    "$k": {
+     ".read": "auth != null",
+     ".write": "auth != null && ((newData.exists() && (!data.exists() || data.child('c').val() === newData.child('c').val()) && (root.child('pypx/classes').child(newData.child('c').val()).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child(newData.child('c').val()).child('staff').child(auth.uid).exists())) || (!newData.exists() && data.exists() && (root.child('pypx/classes').child(data.child('c').val()).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child(data.child('c').val()).child('staff').child(auth.uid).exists())))",
+     ".validate": "$k.matches(/^[A-Z0-9]{8,12}$/) && newData.hasChildren(['c','g'])",
+     "$f": {
+      ".validate": "newData.isString() && newData.val().length <= 12"
+     }
+    }
+   },
    "classes": {
     "$c": {
      ".read": "auth != null && (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists())",
@@ -26,10 +36,43 @@
        }
       }
      },
+     "roster": {
+      "$s": {
+       ".write": "auth != null && (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists())",
+       ".validate": "$s.matches(/^[A-Z0-9]{6,16}$/) && newData.hasChildren(['g','n'])",
+       "$f": {
+        ".validate": "$f === 'at' ? newData.isNumber() : (newData.isString() && newData.val().length <= 12)"
+       }
+      }
+     },
+     "members": {
+      "$u": {
+       "g": {
+        "$r": {
+         ".write": "auth != null && auth.uid === $u && (!newData.exists() || (newData.isString() && root.child('pypx/classes').child($c).child('roster').child(newData.val()).child('g').val() === $r))"
+        }
+       },
+       "n": {
+        "$n": {
+         ".write": "auth != null && auth.uid === $u && (!newData.exists() || (newData.isString() && root.child('pypx/classes').child($c).child('roster').child(newData.val()).child('n').val() === $n))"
+        }
+       }
+      }
+     },
+     "journals": {
+      "$n": {
+       ".read": "auth != null && (root.child('pypx/classes').child($c).child('members').child(auth.uid).child('n').child($n).exists() && root.child('pypx/classes').child($c).child('roster').child(root.child('pypx/classes').child($c).child('members').child(auth.uid).child('n').child($n).val()).child('n').val() === $n)",
+       ".write": "auth != null && ((root.child('pypx/classes').child($c).child('members').child(auth.uid).child('n').child($n).exists() && root.child('pypx/classes').child($c).child('roster').child(root.child('pypx/classes').child($c).child('members').child(auth.uid).child('n').child($n).val()).child('n').val() === $n) || (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists()))",
+       ".validate": "newData.hasChildren(['v','at'])",
+       "$f": {
+        ".validate": "$f === 'v' ? (newData.isString() && newData.val().length <= 60000) : newData.isNumber()"
+       }
+      }
+     },
      "groups": {
-      ".read": "auth != null",
       "$r": {
-       ".write": "auth != null && root.child('pypx/classes').child($c).child('meta/info').exists() && ((root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists()) || (!data.exists() && newData.exists() && root.child('pypx/classes').child($c).child('meta/info/open').val() === true))",
+       ".read": "auth != null && (root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).exists() && root.child('pypx/classes').child($c).child('roster').child(root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).val()).child('g').val() === $r)",
+       ".write": "auth != null && root.child('pypx/classes').child($c).child('meta/info').exists() && (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists())",
        ".validate": "newData.hasChildren(['name','c'])",
        "$f": {
         ".validate": "$f === 'c' ? newData.isNumber() : (newData.isString() && newData.val().length <= 160)"
@@ -38,10 +81,11 @@
      },
      "rooms": {
       "$r": {
-       ".read": "auth != null && root.child('pypx/classes').child($c).child('groups').child($r).exists()",
+       ".read": "auth != null && (root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).exists() && root.child('pypx/classes').child($c).child('roster').child(root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).val()).child('g').val() === $r)",
+       ".write": "auth != null && !newData.exists() && (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists())",
        "items": {
         "$k": {
-         ".write": "auth != null && root.child('pypx/classes').child($c).child('groups').child($r).exists()",
+         ".write": "auth != null && ((root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).exists() && root.child('pypx/classes').child($c).child('roster').child(root.child('pypx/classes').child($c).child('members').child(auth.uid).child('g').child($r).val()).child('g').val() === $r) || (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || root.child('pypx/classes').child($c).child('staff').child(auth.uid).exists()))",
          ".validate": "$k.length <= 40 && !newData.hasChild('name') && !newData.hasChild('email')",
          "$f": {
           ".validate": "$f === 'done' || (newData.isString() && newData.val().length <= 4000) || newData.isNumber() || newData.isBoolean()"
