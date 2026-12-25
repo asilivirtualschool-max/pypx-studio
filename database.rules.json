@@ -1,0 +1,18 @@
+{"rules":{".read":false,".write":false,"pypx":{"classes":{"$c":{
+".read":"auth != null && data.child('meta/info/owner').val() === auth.uid",
+".write":"auth != null && !newData.exists() && data.child('meta/info/owner').val() === auth.uid",
+"meta":{".read":"auth != null","info":{
+ ".write":"auth != null && newData.exists() && newData.child('owner').val() === auth.uid && (!data.exists() || data.child('owner').val() === auth.uid)",
+ ".validate":"$c.matches(/^[A-Z0-9]{8}$/) && newData.hasChildren(['name','owner','at'])","$f":{".validate":"!newData.isString() || newData.val().length <= 60"}}},
+"groups":{".read":"auth != null","$r":{
+ ".write":"auth != null && root.child('pypx/classes').child($c).child('meta/info').exists() && (root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid || (!data.exists() && newData.exists() && root.child('pypx/classes').child($c).child('meta/info/open').val() === true))",
+ ".validate":"newData.hasChildren(['name','c'])","$f":{".validate":"$f === 'c' ? newData.isNumber() : (newData.isString() && newData.val().length <= 160)"}}},
+"rooms":{"$r":{
+ ".read":"auth != null && root.child('pypx/classes').child($c).child('groups').child($r).exists()",
+ "items":{"$k":{
+  ".write":"auth != null && root.child('pypx/classes').child($c).child('groups').child($r).exists()",
+  ".validate":"$k.length <= 40 && !newData.hasChild('name') && !newData.hasChild('email')",
+  "$f":{".validate":"$f === 'done' || (newData.isString() && newData.val().length <= 4000) || newData.isNumber() || newData.isBoolean()"}}},
+ "teach":{"$k":{
+  ".write":"auth != null && root.child('pypx/classes').child($c).child('meta/info/owner').val() === auth.uid",
+  "$f":{".validate":"!newData.isString() || newData.val().length <= 400"}}}}}}}}}}
